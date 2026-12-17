@@ -1,13 +1,13 @@
 import os
+import platform
 import shutil
 import subprocess
 import sys
 import tempfile
 import textwrap
 import zipfile
-from pprint import pprint
 from pathlib import Path
-import platform
+from pprint import pprint
 
 UTF8 = dict(encoding="utf-8")
 EXE_NAMES = ["verapdf", "verapdf-gui"]
@@ -104,7 +104,7 @@ def install() -> int:
         show("... wrote", tmp_auto_install)
 
         str_args = [
-            *map(str, [JAVA_EXE, "-jar", *tdp.rglob("*.jar"), tmp_auto_install])
+            *map(str, [JAVA_EXE, "-jar", *tdp.rglob("*.jar"), tmp_auto_install]),
         ]
         print(">>> ", str_args, flush=True)
         rc = subprocess.call(str_args, cwd=str(inst_dir.resolve()))
@@ -152,7 +152,7 @@ def clean() -> int:
 
     if CI and WIN and RG_PATH.exists():
         print(
-            "... removing ripgrep for https://github.com/conda/conda-build/issues/4357"
+            "... removing ripgrep for https://github.com/conda/conda-build/issues/4357",
         )
         RG_PATH.unlink()
     return 0
@@ -165,7 +165,7 @@ def licenses() -> int:
             "org.codehaus.mojo:license-maven-plugin:download-licenses",
             "-Dlicense.excludedScopes=system,test,provided,import"
             "-Dlicense.errorRemedy=warn",
-        ]
+        ],
     )
     LICENSES.mkdir(parents=True)
     for app in ["cli", "gui"]:

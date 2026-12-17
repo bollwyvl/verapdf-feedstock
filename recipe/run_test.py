@@ -1,13 +1,13 @@
-import platform
-import shutil
 import os
+import platform
+import shlex
+import shutil
 import sys
-
-from subprocess import run, call, CompletedProcess, PIPE
+import textwrap
 from pathlib import Path
+from subprocess import PIPE, CompletedProcess, call, run
 
 import pytest
-
 
 WIN = platform.system() == "Windows"
 SCRIPT_EXT = ".bat" if WIN else ""
@@ -31,16 +31,30 @@ def _verapdf(
     cwd: Path | None = None,
 ) -> CompletedProcess[str]:
     str_args = list(map(str, [_find_cmd("verapdf"), *args]))
-    print(">>>", *str_args, flush=True)
+    arg_str = shlex.join(str_args)
+    print(">>>", arg_str, flush=True)
     res: CompletedProcess = run(
-        str_args,
+        arg_str,
+        shell=True,
         stdout=PIPE,
         stderr=PIPE,
         encoding="utf-8",
         cwd=str(cwd) if cwd else None,
     )
     rc, out, err = res.returncode, res.stdout, res.stderr
-    print("\n\n".join(["STDOUT", out, "STDERR", err, "RC", f"{rc}"]))
+    print(
+        "\n\n".join(
+            [
+                "\nSTDOUT\n",
+                textwrap.indent(out, "\t"),
+                "\nSTDERR\n",
+                textwrap.indent(err, "\t"),
+                "\nRC",
+                f"{rc}",
+            ],
+        ),
+        flush=True,
+    )
     assert check_stdout in out
     if check_empty_stderr:
         assert not err
@@ -69,7 +83,7 @@ def test_cmd_version() -> None:
     ],
 )
 def test_cmd_validate(
-    tmp_path: Path, expect_rc: int, expect_stdout: str, docname: str
+    tmp_path: Path, expect_rc: int, expect_stdout: str, docname: str,
 ) -> None:
     doc = SHARE_DOCS / docname
     shutil.copy2(doc, tmp_path / doc.name)
