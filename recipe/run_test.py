@@ -32,6 +32,8 @@ def _verapdf(
 ) -> CompletedProcess[str]:
     str_args = list(map(str, [_find_cmd("verapdf"), *args]))
     arg_str = shlex.join(str_args)
+    if WIN:
+        arg_str = arg_str.replace("'", '"')
     print(">>>", arg_str, flush=True)
     res: CompletedProcess = run(
         arg_str,
