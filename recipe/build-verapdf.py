@@ -121,7 +121,7 @@ def deploy() -> int:
             script_dest = PREFIX / "Scripts" / script_src.name
         else:
             script_src = DEST / exe_name
-            script_dest = PREFIX / "bin" / script_src.name
+            script_dest = PREFIX / "bin" / (script_src.name.removesuffix(".bat") + ".cmd")
 
         script_dest.parent.mkdir(parents=True, exist_ok=True)
 

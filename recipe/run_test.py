@@ -10,7 +10,7 @@ from subprocess import PIPE, CompletedProcess, call, run
 import pytest
 
 WIN = platform.system() == "Windows"
-SCRIPT_EXT = ".bat" if WIN else ""
+SCRIPT_EXT = ".cmd" if WIN else ""
 PKG_VERSION = os.environ["PKG_VERSION"]
 SHARE_DOCS = Path(sys.prefix) / ("Library" if WIN else "share") / "verapdf/documents"
 PYTEST_ARGS = [sys.executable, "-m", "pytest", "-vv", "--color=yes", __file__]
